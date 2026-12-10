@@ -1,0 +1,49 @@
+name: Appium Android CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: macos-latest # 使用 Mac 运行环境（因为要跑 iOS 模拟器或安卓环境）
+
+    steps:
+    - name: 拉取代码
+      uses: actions/checkout@v4
+
+    - name: 设置 Python 环境
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: 安装依赖
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install appium-python-client pytest pytest-html
+
+    - name: 启动 Android 模拟器
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 30
+        target: google_apis
+        arch: x86_64
+        profile: pixel_2
+        script: |
+          # 启动 Appium 服务端
+          npm install -g appium
+          appium --allow-insecure uiautomator2:chromedriver_autodownload &
+          sleep 10
+          
+          # 运行测试并生成报告
+          pytest tests/ -s --html=report.html --self-contained-html
+
+    - name: 上传测试报告
+      if: always() # 无论测试成功还是失败，都把报告存下来
+      uses: actions/upload-artifact@v4
+      with:
+        name: Appium-Test-Report
+        path: report.html
