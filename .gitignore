@@ -1,0 +1,8 @@
+# .gitignore 的内容
+venv/
+__pycache__/
+.pytest_cache/
+logs/
+screenshots/
+*.html
+.DS_Store
