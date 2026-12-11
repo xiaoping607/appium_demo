@@ -32,20 +32,19 @@ jobs:
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
 
-    - name: 启动 Android 模拟器并运行测试
+        - name: 启动 Android 模拟器并运行测试
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: 30
         target: google_apis
         arch: x86_64
         profile: pixel_2
-        # 注意：在 Linux 上跑，脚本里不能用 macOS 的 systemsetup 命令了，把改时区的代码删掉
+        # 【关键新增】：强制使用 SwiftShader 软件渲染，绕过云端 GPU 缺失问题
+        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
         script: |
           npm config set registry https://registry.npmmirror.com
           npm install -g appium
-          # 【核心修复】：在云端安装 Android 驱动
           appium driver install uiautomator2
-          # 启动 Appium 服务
           appium --allow-insecure uiautomator2:chromedriver_autodownload &
           sleep 10
           pytest tests/test_settings.py -s --html=report.html --self-contained-html
