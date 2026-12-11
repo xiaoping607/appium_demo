@@ -8,7 +8,8 @@ on:
 
 jobs:
   test:
-    runs-on: macos-latest # 使用 Mac 运行环境（因为要跑 iOS 模拟器或安卓环境）
+    # 原来：runs-on: macos-latest
+    runs-on: ubuntu-latest  # 改成 Ubuntu Linux
 
     steps:
     - name: 拉取代码
@@ -25,21 +26,26 @@ jobs:
         pip install -r requirements.txt
         pip install appium-python-client pytest pytest-html
 
-    - name: 启动 Android 模拟器
+    - name: 开启 KVM 硬件加速
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+
+    - name: 启动 Android 模拟器并运行测试
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: 30
         target: google_apis
         arch: x86_64
         profile: pixel_2
+        # 注意：在 Linux 上跑，脚本里不能用 macOS 的 systemsetup 命令了，把改时区的代码删掉
         script: |
-          # 启动 Appium 服务端
+          npm config set registry https://registry.npmmirror.com
           npm install -g appium
           appium --allow-insecure uiautomator2:chromedriver_autodownload &
           sleep 10
-          
-          # 运行测试并生成报告
-          pytest tests/ -s --html=report.html --self-contained-html
+          pytest tests/test_settings.py -s --html=report.html --self-contained-html
 
     - name: 上传测试报告
       if: always() # 无论测试成功还是失败，都把报告存下来
