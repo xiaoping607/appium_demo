@@ -43,10 +43,13 @@ jobs:
         script: |
           npm config set registry https://registry.npmmirror.com
           npm install -g appium
+          # 【核心修复】：在云端安装 Android 驱动
+          appium driver install uiautomator2
+          # 启动 Appium 服务
           appium --allow-insecure uiautomator2:chromedriver_autodownload &
           sleep 10
           pytest tests/test_settings.py -s --html=report.html --self-contained-html
-
+        
     - name: 上传测试报告
       if: always() # 无论测试成功还是失败，都把报告存下来
       uses: actions/upload-artifact@v4
