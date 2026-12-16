@@ -79,13 +79,14 @@ def driver(request):
         options.udid = get_sim_udid() # 前一个值是获取当前环境的udid
         # 家用电脑上的模拟器udid:'E33E8975-D259-447B-AD47-CF3A7A6257C3'
         # 首次跑 iOS 时，最好给 WDA 一点启动时间
-        options.set_capability("appium:wdaLocalPort", get_wda_port())
+        worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
+        wda_port = 8100 + (int(worker.replace("gw", "")) if worker != "master" else 0)
+        options.set_capability('appium:wdaLocalPort', wda_port)
         options.set_capability('appium:wdaLaunchTimeout', 240000) 
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
-    worker_idx = get_worker_index()
     port = get_appium_port()
     driver = webdriver.Remote(f"http://127.0.0.1:{port}", options=options)
     time.sleep(2)
