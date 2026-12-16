@@ -61,6 +61,19 @@ class SafeActions:
         except Exception as e:
             log.error(f"❌ 点击异常：{e}")
             return False
+
+    @catch_popups
+    def safe_send_keys_to_active(self, text, timeout=10):
+        try:
+            log.info(f"尝试向当前焦点元素输入文本: {text}")
+            # 等待键盘/焦点就绪（可选，简单等待即可）
+            self.wait.until(lambda d: d.switch_to.active_element is not None)
+            self.driver.switch_to.active_element.send_keys(text)
+            log.info("✅ 输入成功！")
+            return True
+        except Exception as e:
+            log.error(f"❌ 输入失败: {e}")
+            return False
         
     @catch_popups
     def safe_send_keys(self, locator_type, locator_value, text):
