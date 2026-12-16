@@ -5,10 +5,18 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      device_number:
+        description: '并行 iOS 模拟器数量'
+        required: false
+        default: '2'
 
 jobs:
   ios-test:
     runs-on: macos-latest   # 或 macos-latest，必须 macOS
+    env:
+      DEVICE_NUMBER: ${{ github.event.inputs.device_number || '1' }}
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -35,7 +43,7 @@ jobs:
           pip install -r requirements.txt
           pip install pytest pytest-html
 
-      - name: 查看可用模拟器并启动 iPhone 16 Pro
+      - name: 查看可用模拟器并启动 iPhone 17 Pro
         run: |
           xcrun simctl list devices available
           UDID=$(xcrun simctl list devices available | grep "iPhone 17 Pro (" | head -1 | grep -oE "[0-9A-F-]{36}")
@@ -43,23 +51,28 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
 
-      - name: 后台启动 Appium Server
+      - name: 启动 N 个 Appium Server
         run: |
-          nohup appium --port 4723 --log appium-ios.log > /dev/null 2>&1 &
-          for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:4723/status > /dev/null; then
-              echo "✅ Appium is ready"
-              exit 0
-            fi
-            sleep 2
+          python scripts/prepare_ios_devices.py
+          N=$DEVICE_NUMBER
+          for i in $(seq 0 $((N-1))); do
+            P=$((4723+i))
+            W=$((8100+i))
+            nohup appium -p $P --driver-xcuitest-webdriveragent-port $W --log appium-$P.log >/dev/null 2>&1 &
           done
-          echo "❌ Appium did not start"
-          cat appium-ios.log
-          exit 1
+          for i in $(seq 0 $((N-1))); do
+            P=$((4723+i))
+            ok=0
+            for j in $(seq 1 30); do
+              if curl -sf http://127.0.0.1:$P/status >/dev/null; then ok=1; break; fi
+              sleep 2
+            done
+            [ $ok -eq 1 ] || { echo "Appium $P 启动失败"; cat appium-$P.log; exit 1; }
+          done
 
-      - name: 运行 iOS Safari 测试
+      - name: 运行 iOS Safari 并行测试
         run: |
-          pytest tests/test_ios_safari.py -s --html=report-ios.html --self-contained-html
+          pytest tests/test_ios_safari.py -s -n $DEVICE_NUMBER --html=report-ios.html --self-contained-html
 
       - name: 上传日志和报告
         if: always()

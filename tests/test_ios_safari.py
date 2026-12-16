@@ -25,7 +25,6 @@ def test_ios_safari(driver):
     assert "Welcome" in page_source in page_source, "❌ 没有查询到appium！"
     log.info("✅ iOS Safari 测试通过！")
 
-'''
 # 注意：这里通过 parametrize 传参，让 conftest 知道要启动 iOS 环境
 @pytest.mark.parametrize("driver", [{"platform": "iOS"}], indirect=True)
 def test_ios_safari_2(driver):
@@ -44,4 +43,3 @@ def test_ios_safari_2(driver):
     page_source = driver.page_source
     assert "Welcome" in page_source in page_source, "❌ 没有查询到appium！"
     log.info("✅ iOS Safari 测试通过！")
-'''

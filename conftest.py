@@ -6,15 +6,50 @@ from appium.options.android import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
 from logger import log
 
-def get_sim_udid():
-    # xdist worker 环境变量 PYTEST_XDIST_WORKER = gw0, gw1...
+def get_worker_index():
     worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
+    if worker == "master":
+        return 0
+    return int(worker.replace("gw", ""))
+
+def get_sim_udid():
+    idx = get_worker_index()
+    udids = os.environ.get("SIM_UDIDS", "")
+    if udids:
+        arr = [u for u in udids.split(",") if u]
+        if idx < len(arr):
+            return arr[idx]
+    # 本地回退映射
     mapping = {
-        "gw0": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
-        "gw1": "6CE02061-32CF-44BA-BE0F-03D2D95BF5AC",
-        "master": "6CE02061-32CF-44BA-BE0F-03D2D95BF5AC",
+        "gw0": "本地UDID_A",
+        "gw1": "本地UDID_B",
+        "master": "本地UDID_A",
     }
-    return mapping.get(worker, "UDID_A")
+    return mapping.get(os.environ.get("PYTEST_XDIST_WORKER", "master"), "本地UDID_A")
+
+def get_sim_name():
+    idx = get_worker_index()
+    names = os.environ.get("SIM_NAMES", "")
+    if names:
+        arr = names.split(",")
+        if idx < len(arr):
+            return arr[idx]
+    return os.environ.get("SIM_DEVICE_NAME", "iPhone 16 Pro")
+
+def get_sim_version():
+    idx = get_worker_index()
+    versions = os.environ.get("SIM_VERSIONS", "")
+    if versions:
+        arr = versions.split(",")
+        if idx < len(arr):
+            return arr[idx]
+    return os.environ.get("SIM_PLATFORM_VERSION", "18.3.1")
+
+def get_appium_port():
+    return 4723 + get_worker_index()
+
+def get_wda_port():
+    return 8100 + get_worker_index()
 
 @pytest.fixture(scope="function")
 def driver(request):
