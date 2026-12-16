@@ -16,7 +16,7 @@ jobs:
   ios-test:
     runs-on: macos-latest   # 或 macos-latest，必须 macOS
     env:
-      DEVICE_NUMBER: ${{ github.event.inputs.device_number || '1' }}
+      DEVICE_NUMBER: ${{ github.event.inputs.device_number || '2' }}
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
