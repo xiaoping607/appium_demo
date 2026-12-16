@@ -36,12 +36,12 @@ def driver(request):
         log.info("--- 准备启动 iOS 会话 ---")
         options = XCUITestOptions()
         options.platform_name = 'iOS'
-        options.device_name = 'iPhone 16 Pro' # 确保和你的模拟器名字一致
-        options.platform_version = '18.3.1'         # 确保和你的模拟器版本一致
+        options.device_name = 'iPhone 17 Pro' # 确保和你的模拟器名字一致
+        options.platform_version = '26.2'         # 确保和你的模拟器版本一致
         options.bundle_id = 'com.apple.mobilesafari' # 测试 Safari 浏览器
         options.automation_name = 'XCUITest'
         options.set_capability('appium:noReset', True)
-        options.udid = get_sim_udid()
+        options.udid = os.environ.get("SIM_UDID") or get_sim_udid() # 前一个值是获取当前环境的udid
         # 家用电脑上的模拟器udid:'E33E8975-D259-447B-AD47-CF3A7A6257C3'
         # 首次跑 iOS 时，最好给 WDA 一点启动时间
         options.set_capability('appium:wdaLaunchTimeout', 240000) 
