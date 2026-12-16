@@ -50,13 +50,19 @@ jobs:
           for i in $(seq 0 $((N-1))); do
             P=$((4723+i))
             W=$((8100+i))
-            nohup appium -p $P --driver-xcuitest-webdriveragent-port $W --log appium-$P.log >/dev/null 2>&1 &
+            setsid appium -p $P --driver-xcuitest-webdriveragent-port $W --log appium-$P.log >/dev/null 2>&1 < /dev/null &
+            disown
           done
           for i in $(seq 0 $((N-1))); do
             P=$((4723+i))
             ok=0
             for j in $(seq 1 30); do
-              if curl -sf http://127.0.0.1:$P/status >/dev/null; then ok=1; break; fi
+              echo "⏳ 等待 Appium 端口 $P 就绪..."
+              if curl -sf http://127.0.0.1:$P/status >/dev/null; then
+                echo "✅ Appium $P 已就绪"
+                ok=1; 
+                break; 
+              fi
               sleep 2
             done
             [ $ok -eq 1 ] || { echo "Appium $P 启动失败"; cat appium-$P.log; exit 1; }

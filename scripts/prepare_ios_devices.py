@@ -41,7 +41,7 @@ def main():
         udid = item["udid"]
         subprocess.run(["xcrun", "simctl", "boot", udid], check=False)
     for item in selected:
-        subprocess.run(["xcrun", "simctl", "bootstatus", item["udid"], "-b"], check=True)
+        subprocess.run(["xcrun", "simctl", "bootstatus", item["udid"], "-b"], check=True, timeout=300)
 
     # 输出到 GITHUB_ENV（逗号分隔 UDID，及名称/版本）
     udids = ",".join(x["udid"] for x in selected)
