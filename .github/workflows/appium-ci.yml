@@ -45,9 +45,17 @@ jobs:
 
       - name: 后台启动 Appium Server
         run: |
-          appium --port 4723 > appium-ios.log 2>&1 &
-          sleep 5
-          curl -s http://127.0.0.1:4723/status || true
+          nohup appium --port 4723 --log appium-ios.log > /dev/null 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4723/status > /dev/null; then
+              echo "✅ Appium is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "❌ Appium did not start"
+          cat appium-ios.log
+          exit 1
 
       - name: 运行 iOS Safari 测试
         run: |
