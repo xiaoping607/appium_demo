@@ -71,21 +71,22 @@ def driver(request):
         log.info("--- 准备启动 iOS 会话 ---")
         options = XCUITestOptions()
         options.platform_name = 'iOS'
-        options.device_name = 'iPhone 17 Pro' # 确保和你的模拟器名字一致
-        options.platform_version = '26.2'         # 确保和你的模拟器版本一致
+        options.device_name = get_sim_name() # 确保和你的模拟器名字一致
+        options.platform_version = get_sim_version()        # 确保和你的模拟器版本一致
         options.bundle_id = 'com.apple.mobilesafari' # 测试 Safari 浏览器
         options.automation_name = 'XCUITest'
         options.set_capability('appium:noReset', True)
-        options.udid = os.environ.get("SIM_UDID") or get_sim_udid() # 前一个值是获取当前环境的udid
+        options.udid = get_sim_udid() # 前一个值是获取当前环境的udid
         # 家用电脑上的模拟器udid:'E33E8975-D259-447B-AD47-CF3A7A6257C3'
         # 首次跑 iOS 时，最好给 WDA 一点启动时间
+        options.set_capability("appium:wdaLocalPort", get_wda_port())
         options.set_capability('appium:wdaLaunchTimeout', 240000) 
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
 
-    worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
-    port = 4723 + int(worker.replace("gw", "")) if worker != "master" else 4723
+    worker_idx = get_worker_index()
+    port = get_appium_port()
     driver = webdriver.Remote(f"http://127.0.0.1:{port}", options=options)
     time.sleep(2)
     
