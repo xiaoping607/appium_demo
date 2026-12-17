@@ -46,7 +46,6 @@ jobs:
       - name: 准备 N 个模拟器
         run: |
           python scripts/prepare_ios_devices.py
-          cat /tmp/github_env
 
       - name: 启动 N 个 Appium Server
         timeout-minutes: 10
