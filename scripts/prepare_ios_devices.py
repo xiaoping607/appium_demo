@@ -57,22 +57,27 @@ def main():
         print(f"  - {x['name']} | {x['udid']} | {x['runtime']}")
 
 def boot_and_wait(udid, timeout=600):
-    subprocess.run(["xcrun", "simctl", "boot", udid], check=False,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # 先启动（如果已经 booted，忽略错误）
+    subprocess.run(
+        ["xcrun", "simctl", "boot", udid],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
-    start = time.time()
-    while time.time() - start < timeout:
-        out = subprocess.check_output(
-            ["xcrun", "simctl", "list", "devices", "-j"], text=True
+    # 用 bootstatus -b 等到真正启动完成，屏蔽大量进度输出
+    try:
+        subprocess.run(
+            ["xcrun", "simctl", "bootstatus", udid, "-b"],
+            check=True,
+            timeout=timeout,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
-        data = json.loads(out)
-        for runtime_devices in data.get("devices", {}).values():
-            for d in runtime_devices:
-                if d["udid"] == udid and d.get("state") == "Booted":
-                    # 再确认一下 bootstatus 不阻塞
-                    return True
-        time.sleep(5)
-    raise RuntimeError(f"模拟器 {udid} 在 {timeout}s 内未完成启动")
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"模拟器 {udid} 在 {timeout}s 内未完成启动")
+
+    return True
 
 if __name__ == "__main__":
     main()
