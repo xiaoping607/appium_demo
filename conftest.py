@@ -85,6 +85,8 @@ def driver(request):
         options.set_capability('appium:wdaLaunchTimeout', 240000) 
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
+        options.set_capability('appium:simulatorStartupTimeout', 300000)  # 5 分钟
+        options.set_capability('appium:derivedDataPath', f'/tmp/wda_derived_{worker}')
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
     port = get_appium_port()
