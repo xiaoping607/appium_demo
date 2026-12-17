@@ -27,9 +27,13 @@ class SafariPage:
             contexts = self.driver.contexts
             webview = next((c for c in contexts if "WEBVIEW" in c.upper()), None)
             if webview:
-                self.driver.switch_to.context(webview)
-                log.info(f"✅ 已切换到 {webview}")
-                return True
+                try:
+                    self.driver.switch_to.context(webview)
+                    log.info(f"✅ 已切换到 {webview}")
+                    return True
+                except Exception as e:
+                    log.error(f"❌ 切换到 {webview} 失败: {e}")
+                    # 不立刻返回，继续重试
             time.sleep(1)
         log.error(f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}")
         return False
