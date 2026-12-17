@@ -42,30 +42,49 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest pytest-html
-
-      - name: 启动 N 个 Appium Server
+      
+      - name: 准备 N 个模拟器
         run: |
           python scripts/prepare_ios_devices.py
+          cat /tmp/github_env
+
+      - name: 启动 N 个 Appium Server
+        timeout-minutes: 10
+        run: |
+          set -e
+          APPIM_BIN=$(which appium || true)
+          echo "appium bin: $APPIM_BIN"
+          appium --version
+
           N=$DEVICE_NUMBER
           for i in $(seq 0 $((N-1))); do
             P=$((4723+i))
             W=$((8100+i))
-            setsid appium -p $P --driver-xcuitest-webdriveragent-port $W --log appium-$P.log >/dev/null 2>&1 < /dev/null &
-            disown
+            LOG="$GITHUB_WORKSPACE/appium-$P.log"
+            nohup "$APPIM_BIN" -p $P --driver-xcuitest-webdriveragent-port $W \
+              --log "$LOG" >/dev/null 2>&1 < /dev/null &
+            echo "started appium $P pid=$!"
           done
+
+          sleep 3
           for i in $(seq 0 $((N-1))); do
             P=$((4723+i))
+            LOG="$GITHUB_WORKSPACE/appium-$P.log"
             ok=0
             for j in $(seq 1 30); do
               echo "⏳ 等待 Appium 端口 $P 就绪..."
               if curl -sf http://127.0.0.1:$P/status >/dev/null; then
                 echo "✅ Appium $P 已就绪"
-                ok=1; 
-                break; 
+                ok=1
+                break
               fi
               sleep 2
             done
-            [ $ok -eq 1 ] || { echo "Appium $P 启动失败"; cat appium-$P.log; exit 1; }
+            if [ $ok -ne 1 ]; then
+              echo "❌ Appium $P 启动失败"
+              [ -f "$LOG" ] && tail -n 100 "$LOG" || echo "日志文件不存在: $LOG"
+              exit 1
+            fi
           done
 
       - name: 运行 iOS Safari 并行测试
