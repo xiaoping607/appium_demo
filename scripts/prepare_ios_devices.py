@@ -30,6 +30,11 @@ def main():
                 "runtime": runtime,
             })
 
+    target = os.environ.get("MATRIX_DEVICE")
+    if target:
+        candidates = [c for c in candidates if c["name"] == target]
+        n = 1
+
     if len(candidates) < n:
         raise RuntimeError(f"可用 iPhone 模拟器只有 {len(candidates)} 台，不够 {n} 台")
 

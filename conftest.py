@@ -28,6 +28,9 @@ def get_sim_udid():
     return mapping.get(os.environ.get("PYTEST_XDIST_WORKER", "master"), "本地UDID_A")
 
 def get_sim_name():
+    matrix_dev = os.environ.get("MATRIX_DEVICE")
+    if matrix_dev:
+        return matrix_dev
     idx = get_worker_index()
     names = os.environ.get("SIM_NAMES", "")
     if names:
