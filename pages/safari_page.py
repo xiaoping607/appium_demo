@@ -42,3 +42,19 @@ class SafariPage:
         # search_box = (AppiumBy.XPATH, '//input[@type="search" or @id="kw"]')
         self.safe.safe_send_keys(AppiumBy.CSS_SELECTOR, 'input[name="word"]', keyword)
         self.safe.safe_click(AppiumBy.CSS_SELECTOR, ".se-bn")
+
+    def wait_search_result(self, expected_text="Welcome", timeout=20):
+        """
+        等待搜索结果页出现指定关键字，返回 page_source。
+        找不到则抛 TimeoutException。
+        """
+        log.info(f"等待搜索结果出现关键字: {expected_text}")
+
+        def _source_contains(driver):
+            source = driver.page_source or ""
+            return expected_text in source
+
+        self.wait = WebDriverWait(self.driver, timeout)
+        result = self.wait.until(_source_contains)
+        log.info("✅ 搜索结果已出现")
+        return result

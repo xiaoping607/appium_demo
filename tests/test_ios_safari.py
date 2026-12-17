@@ -20,9 +20,7 @@ def test_ios_safari(driver):
     log.info("在百度搜索页面输入关键字，点击搜索按钮")
     safari_page.search_in_baidu("appium")
 
-    time.sleep(5)
-    page_source = driver.page_source
-    assert "Welcome" in page_source in page_source, "❌ 没有查询到appium！"
+    safari_page.wait_search_result("Welcome")
     log.info("✅ iOS Safari 测试通过！")
 
 # 注意：这里通过 parametrize 传参，让 conftest 知道要启动 iOS 环境
