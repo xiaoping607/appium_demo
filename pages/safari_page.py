@@ -21,19 +21,17 @@ class SafariPage:
     
         self.safe.safe_send_keys_to_active (url + "\n")
             
-    def switch_to_webview(self):
-        log.info("正在尝试切换到 WebView 时空...")
-        # 有时候 WebView 需要一点时间才能准备好
-        time.sleep(2) 
-        contexts = self.driver.contexts
-        log.info(f"当前 Contexts: {contexts}")
-        
-        for context in contexts:
-            if "WEBVIEW" in context:
-                self.driver.switch_to.context(context)
-                log.info(f"成功切入网页时空: {context}")
+    def switch_to_webview(self, timeout=30):
+        end = time.time() + timeout
+        while time.time() < end:
+            contexts = self.driver.contexts
+            webview = next((c for c in contexts if "WEBVIEW" in c.upper()), None)
+            if webview:
+                self.driver.switch_to.context(webview)
+                log.info(f"✅ 已切换到 {webview}")
                 return True
-        log.error("未找到 WebView 时空，可能网页还没加载出来")
+            time.sleep(1)
+        log.error(f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}")
         return False
 
     def search_in_baidu(self, keyword):

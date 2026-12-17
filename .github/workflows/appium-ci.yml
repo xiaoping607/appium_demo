@@ -85,6 +85,15 @@ jobs:
               exit 1
             fi
           done
+      
+      - name: 打开 Safari 调试开关
+        run: |
+          IFS=',' read -ra UDIDS <<< "$SIM_UDIDS"
+          for UDID in "${UDIDS[@]}"; do
+            echo "配置模拟器 UDID=$UDID"
+            xcrun simctl spawn "$UDID" defaults write com.apple.mobilesafari WebKitDeveloperExtras -bool true
+            xcrun simctl spawn "$UDID" defaults write com.apple.mobilesafari WebKitPreferences.developerExtrasEnabled -bool true
+          done
 
       - name: 运行 iOS Safari 并行测试
         run: |
