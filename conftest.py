@@ -101,9 +101,10 @@ def driver(request):
     log.info("--- 测试结束，关闭 Appium 会话 ---")
     driver.quit()
 
-# 失败自动截图钩子（保留）
 import os
 import time
+import pytest
+from pytest_html import extras  # 需要 pytest-html >= 4.0
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
@@ -118,9 +119,15 @@ def pytest_runtest_makereport(item, call):
         if driver:
             os.makedirs("screenshots", exist_ok=True)
             path = f"screenshots/{name}_{ts}_failed.png"
+
             try:
                 driver.save_screenshot(path)
                 log.info(f"📸 失败截图已保存: {path}")
+
+                # 关键：把图片作为 extra 加到 report
+                if not hasattr(report, "extras"):
+                    report.extras = []
+                report.extras.append(extras.image(path, name="失败截图"))
             except Exception as e:
                 log.error(f"失败截图保存失败: {e}")
 
