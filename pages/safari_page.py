@@ -21,7 +21,7 @@ class SafariPage:
     
         self.safe.safe_send_keys_to_active (url + "\n")
             
-    def switch_to_webview(self, timeout=30):
+    def switch_to_webview(self, timeout=60):
         end = time.time() + timeout
         while time.time() < end:
             contexts = self.driver.contexts
@@ -35,8 +35,10 @@ class SafariPage:
                     log.error(f"❌ 切换到 {webview} 失败: {e}")
                     # 不立刻返回，继续重试
             time.sleep(1)
-        log.error(f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}")
-        return False
+
+        msg = f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}"
+        log.error(msg)
+        raise AssertionError(msg)
 
     def search_in_baidu(self, keyword):
         log.info(f"在百度搜索框输入：{keyword}")
