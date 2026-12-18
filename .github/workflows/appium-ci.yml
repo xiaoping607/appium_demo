@@ -10,9 +10,12 @@ on:
 jobs:
   ios-test:
     strategy:
-      fail-fast: false
       matrix:
-        device: [ "iPhone 17 Pro", "iPhone 17 Pro Max" ]
+        include:
+          - device: "iPhone 17 Pro"
+            group: 1
+          - device: "iPhone 17 Pro Max"
+            group: 2
     runs-on: macos-latest
     env:
       DEVICE_NUMBER: '1'
@@ -91,7 +94,7 @@ jobs:
 
       - name: 运行 iOS Safari 测试
         run: |
-          pytest tests/test_ios_safari.py -s --html=report-ios.html --self-contained-html
+          pytest tests/test_ios_safari.py -s --splits 2 --group ${{ matrix.group }} --html=report-ios.html --self-contained-html
 
       - name: 上传日志和报告
         if: always()
