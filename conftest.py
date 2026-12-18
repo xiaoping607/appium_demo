@@ -102,16 +102,32 @@ def driver(request):
     driver.quit()
 
 # 失败自动截图钩子（保留）
+import os
+import time
+
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    if report.when == "call" and report.failed:
+
+    if report.failed and report.when in ("setup", "call"):
         driver = item.funcargs.get("driver")
+        ts = time.strftime("%Y%m%d_%H%M%S")
+        name = item.name.replace("/", "_").replace("::", "_")
+
         if driver:
-            import os
-            if not os.path.exists("screenshots"):
-                os.makedirs("screenshots")
-            screenshot_name = f"screenshots/{item.name}_failed.png"
-            driver.save_screenshot(screenshot_name)
-            log.error(f"📸 测试失败，截图已保存至: {screenshot_name}")
+            os.makedirs("screenshots", exist_ok=True)
+            path = f"screenshots/{name}_{ts}_failed.png"
+            try:
+                driver.save_screenshot(path)
+                log.info(f"📸 失败截图已保存: {path}")
+            except Exception as e:
+                log.error(f"失败截图保存失败: {e}")
+
+            try:
+                log.error(f"当前上下文: {driver.current_context}")
+                log.error(f"所有上下文: {driver.contexts}")
+            except Exception:
+                pass
+        else:
+            log.error(f"测试失败但未拿到 driver（when={report.when}）")
