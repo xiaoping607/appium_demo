@@ -1,0 +1,32 @@
+env: local
+
+timeouts:
+  webview: 60
+  wda_launch: 240000
+  simulator_startup: 300000
+  implicit: 2
+
+appium:
+  base_url: "http://127.0.0.1"
+  base_port: 4723
+  wda_port: 8100
+
+ios:
+  bundle_id: "com.apple.mobilesafari"
+  platform_name: "iOS"
+  automation_name: "XCUITest"
+  device_name: "iPhone 16 Pro"
+  platform_version: "18.3.1"
+
+android:
+  platform_name: "Android"
+  automation_name: "UiAutomator2"
+  device_name: "emulator-5554"
+  app_package: "com.android.settings"
+  app_activity: ".Settings"
+
+test_data:
+  baidu_url: "https://www.baidu.com"
+  search_keywords:
+    - "appium"
+    - "selenium"

@@ -54,6 +54,8 @@ def get_appium_port():
 def get_wda_port():
     return 8100 + get_worker_index()
 
+from utils import get_config, get_env
+
 @pytest.fixture(scope="function")
 def driver(request):
     # 从测试用例中获取平台名，默认是 Android
@@ -76,8 +78,6 @@ def driver(request):
         options.platform_name = 'iOS'
         options.device_name = get_sim_name() # 确保和你的模拟器名字一致
         options.platform_version = get_sim_version()        # 确保和你的模拟器版本一致
-        options.bundle_id = 'com.apple.mobilesafari' # 测试 Safari 浏览器
-        options.automation_name = 'XCUITest'
         options.set_capability('appium:noReset', True)
         options.udid = get_sim_udid() # 前一个值是获取当前环境的udid
         # 家用电脑上的模拟器udid:'E33E8975-D259-447B-AD47-CF3A7A6257C3'
@@ -85,11 +85,20 @@ def driver(request):
         worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
         wda_port = 8100 + (int(worker.replace("gw", "")) if worker != "master" else 0)
         options.set_capability('appium:wdaLocalPort', wda_port)
-        options.set_capability('appium:wdaLaunchTimeout', 240000) 
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
-        options.set_capability('appium:simulatorStartupTimeout', 300000)  # 5 分钟
         options.set_capability('appium:derivedDataPath', f'/tmp/wda_derived_{worker}')
+
+        from utils import get_config, get_env
+
+        cfg = get_config()
+        cfg["timeouts"]["webview"]
+        cfg = get_config()
+
+        options.bundle_id = cfg["ios"]["bundle_id"]
+        options.automation_name = cfg["ios"]["automation_name"]
+        options.set_capability('appium:wdaLaunchTimeout', cfg["timeouts"]["wda_launch"])
+        options.set_capability('appium:simulatorStartupTimeout', cfg["timeouts"]["simulator_startup"])
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
     port = get_appium_port()

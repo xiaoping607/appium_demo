@@ -93,3 +93,21 @@ class SafeActions:
         except Exception as e:
             log.error(f"❌ 输入失败：{e}")
             return False
+
+import os
+import yaml
+
+_config = None
+
+def load_config(path="config.yaml"):
+    global _config
+    if _config is None:
+        with open(path, "r", encoding="utf-8") as f:
+            _config = yaml.safe_load(f)
+    return _config
+
+def get_config():
+    return load_config()
+
+def get_env(key, default=None):
+    return os.environ.get(key, default)

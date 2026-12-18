@@ -1,7 +1,0 @@
-2026-12-17 02:51:49:958 [Appium] Welcome to Appium v3.9.1 (REV 179d45050be0a71fd57591b0ed8aedf9b177ba10)
-2026-12-17 02:51:49:960 [Appium] Non-default server args:
-2026-12-17 02:51:49:962 [Appium] { port: 4724, driver: { xcuitest: { wdaLocalPort: 8101 } } }
-2026-12-17 02:51:49:962 [Appium] The autodetected Appium home path: /Users/xiaopingdejiayongdiannao/.appium
-2026-12-17 02:51:49:969 [Appium] Attempting to load driver xcuitest...
-2026-12-17 02:51:49:971 [Appium] Requiring driver at /Users/xiaopingdejiayongdiannao/.appium/node_modules/appium-xcuitest-driver/build/lib/index.js
-2026-12-17 02:51:51:031 [Appium] XCUITestDriver has been successfully loaded in 1.060s
