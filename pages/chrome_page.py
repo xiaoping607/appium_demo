@@ -2,6 +2,7 @@
 import time
 from appium.webdriver.common.appiumby import AppiumBy
 from logger import log
+from selenium.webdriver.support import expected_conditions as EC
 from pages.browser_page import BrowserPage
 
 class ChromePage(BrowserPage):
