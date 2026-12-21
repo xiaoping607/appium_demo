@@ -109,6 +109,8 @@ jobs:
 
   android-test:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL: '5'
     steps:
     - name: 拉取代码
       uses: actions/checkout@v4
@@ -146,10 +148,6 @@ jobs:
           appium --allow-insecure uiautomator2:chromedriver_autodownload > appium-android.log 2>&1 &
           sleep 10
           pytest tests/test_settings.py -s --html=report.html --self-contained-html
-          APPIUM_PID=$(pgrep -f "[n]ode.*appium" || true)
-          if [ -n "$APPIUM_PID" ]; then
-            kill "$APPIUM_PID" || true
-          fi
           adb emu kill || true
 
     - name: 上传测试报告

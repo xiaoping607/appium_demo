@@ -102,13 +102,26 @@ def driver(request):
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
     port = get_appium_port()
-    driver = webdriver.Remote(f"http://127.0.0.1:{port}", options=options)
+    driver = None
+    for attempt in range(2):
+        try:
+            driver = webdriver.Remote(f"http://127.0.0.1:{port}", options=options)
+            break
+        except Exception as e:
+            if attempt == 1:
+                raise
+            log.warning(f"创建会话失败，重试: {e}")
+            time.sleep(5)
+
+    if driver is None:
+        raise RuntimeError("未能创建 Appium 会话")
     time.sleep(2)
-    
+
     yield driver
     
     log.info("--- 测试结束，关闭 Appium 会话 ---")
-    driver.quit()
+    if driver:
+        driver.quit()
 
 import os
 import time
