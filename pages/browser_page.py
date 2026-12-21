@@ -11,33 +11,35 @@ class BrowserPage(BasePage):
     def open_url(self, url):
         raise NotImplementedError
 
-    def switch_to_webview(self, timeout=60):
-            end = time.time() + timeout
-            while time.time() < end:
-                contexts = self.driver.contexts
-                webview = next((c for c in contexts if "WEBVIEW" in c.upper()), None)
-                if webview:
-                    try:
-                        self.driver.switch_to.context(webview)
-                        log.info(f"✅ 已切换到 {webview}")
-                        return True
-                    except Exception as e:
-                        log.error(f"❌ 切换到 {webview} 失败: {e}")
-                        # 不立刻返回，继续重试
-                time.sleep(1)
-    
-            msg = f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}"
-            log.error(msg)
-            raise AssertionError(msg)
+    def switch_to_webview(self, timeout=None):
+        if timeout is None:
+            timeout = self.configs["timeouts"].get("webview", 60)
+        end = time.time() + timeout
+        while time.time() < end:
+            contexts = self.driver.contexts
+            webview = next((c for c in contexts if "WEBVIEW" in c.upper()), None)
+            if webview:
+                try:
+                    self.driver.switch_to.context(webview)
+                    log.info(f"✅ 已切换到 {webview}")
+                    return True
+                except Exception as e:
+                    log.error(f"❌ 切换到 {webview} 失败: {e}")
+                    # 不立刻返回，继续重试
+            time.sleep(1)
+
+        msg = f"❌ 未找到 WebView，当前 contexts: {self.driver.contexts}"
+        log.error(msg)
+        raise AssertionError(msg)
 
     def search_in_baidu(self, keyword):
-            log.info(f"在百度搜索框输入：{keyword}")
-            # 百度的搜索框在网页里的 id 通常是 kw
-            # 注意：进入 WebView 后，我们要用 CSS_SELECTOR 或者 XPath 来定位
-            # 如果你发现百度改版了，可以用更宽泛的定位：
-            # search_box = (AppiumBy.XPATH, '//input[@type="search" or @id="kw"]')
-            self.safe.safe_send_keys(AppiumBy.CSS_SELECTOR, 'input[name="word"]', keyword)
-            self.safe.safe_click(AppiumBy.CSS_SELECTOR, ".se-bn")
+        log.info(f"在百度搜索框输入：{keyword}")
+        # 百度的搜索框在网页里的 id 通常是 kw
+        # 注意：进入 WebView 后，我们要用 CSS_SELECTOR 或者 XPath 来定位
+        # 如果你发现百度改版了，可以用更宽泛的定位：
+        # search_box = (AppiumBy.XPATH, '//input[@type="search" or @id="kw"]')
+        self.safe.safe_send_keys(AppiumBy.CSS_SELECTOR, 'input[name="word"]', keyword)
+        self.safe.safe_click(AppiumBy.CSS_SELECTOR, ".se-bn")
 
     def wait_search_result(self, expected_text="Welcome", timeout=20):
         """

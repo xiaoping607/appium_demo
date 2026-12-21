@@ -1,7 +1,7 @@
 env: local
 
 timeouts:
-  webview: 60
+  webview: 120
   wda_launch: 240000
   simulator_startup: 300000
   implicit: 2
