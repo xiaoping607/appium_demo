@@ -14,8 +14,6 @@ def test_ios_safari(driver, keyword, expected_text):
     log.info("切换到webview框架，方便进行网页内的元素定位")
     safari_page.switch_to_webview()
 
-    # driver.execute_script("window.alert('test system alert');")
-
     log.info("在百度搜索页面输入关键字，点击搜索按钮")
     safari_page.search_in_baidu(keyword)
 

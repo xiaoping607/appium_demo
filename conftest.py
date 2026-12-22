@@ -101,11 +101,19 @@ def driver(request):
 
         # 在真机上运行时，需特别配置
         if env_name == "real":
-            options.set_capability("appium:usePreinstalledWDA", True)
-            options.set_capability("appium:xcodeOrgId", cfg.get("xcode_org_id"))
-            options.set_capability("appium:xcodeSigningId", cfg.get("xcode_signing_id"))
+            if cfg.get("use_preinstalled_wda"):
+                options.set_capability("appium:usePreinstalledWDA", True)
+            else:
+                options.set_capability("appium:useNewWDA", True)
+                options.set_capability("appium:usePrebuiltWDA", False)
+
+            if cfg.get("xcode_org_id"):
+                options.set_capability("appium:xcodeOrgId", cfg["xcode_org_id"])
+                options.set_capability("appium:xcodeSigningId", cfg["xcode_signing_id"])
+                options.set_capability("appium:updatedWDABundleId", cfg["updated_wda_bundle_id"])
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
+    log.debug(f"实际传入 UDID: [{options.udid}]")
     port = cfg["appium"]["base_port"]
     driver = None
     for attempt in range(2):

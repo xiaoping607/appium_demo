@@ -56,9 +56,15 @@ environments:
     platform: iOS
     device_name: "肖的 iPhone"
     platform_version: "27.2.1"
-    udid: "00008140-001C31E82202801C"
+    udid: "00008140-001C31E82202801C" # iOS27设备这个udid为隧道中设备号，用curl http://localhost:42314/remotexpc/tunnels来看
     bundle_id: "com.apple.mobilesafari"
-    use_preinstalled_wda: true
+    include_safari_in_webviews: true
+    use_preinstalled_wda: true # 已手动在iphone设备上安装wda，此处为true，use_new_wda为false
+    use_new_wda: false # 未手动在iphone上安装wda，此处为true，use_preinstalled_wda为false
+    wda_launch_timeout: 300000
+    xcode_org_id: "M88L5ZS4Y6"
+    xcode_signing_id: "Apple Development"
+    updated_wda_bundle_id: "com.xiaoping.WebDriverAgentRunner"
 
 appium:
   base_url: "http://127.0.0.1"

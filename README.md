@@ -29,3 +29,41 @@ Appium test/
 ├── data.yaml           # 测试数据
 ├── requirements.txt    # 依赖包
 └── README.md
+
+真机测试注意：
+1. 真机运行：`APP_ENV=real pytest tests/test_ios_safari.py -s`
+2. iOS 27 真机需要 RemoteXPC 隧道：先执行
+   `sudo appium driver run xcuitest tunnel-creation`
+   保持窗口不关；可用 `curl -s http://localhost:42314/remotexpc/tunnels` 确认 `activeTunnels >= 1`
+3. 启动 Appium 前设置：`export APPIUM_XCUITEST_PREFER_DEVICECTL=true`，再 `appium --port 4723`
+4. 跑之前关闭 Mac Safari 的 Web Inspector（所有真机调试窗口），避免抢占 WebView 调试通道
+5. 若用 Xcode 手动安装 WDA，安装前删除 `WebDriverAgentRunner-Runner.app/Frameworks` 下的
+   `XC*.framework`、`libXCTestSwiftSupport.dylib`、`Testing.framework`，
+   否则 `usePreinstalledWDA` 可能启动后未就绪就退出
+6. 重新安装 WDA：
+   ```bash
+   APP="/path/to/DerivedData/.../Debug-iphoneos/WebDriverAgentRunner-Runner.app"
+   rm -rf "$APP/Frameworks/XC"*.framework
+   rm -f "$APP/Frameworks/libXCTestSwiftSupport.dylib"
+   rm -rf "$APP/Frameworks/Testing.framework"
+   xcrun devicectl device install app --device 00008140-001C31E82202801C "$APP"
+   这里00008140-001C31E82202801C的udid是curl http://localhost:42314/remotexpc/tunnels隧道里的udid，非设备的
+
+
+   真机wda安装步骤：
+   1. 手动运行appium driver run xcuitest open-wda
+   2. 在wda界面上选择webDriverAgentRunner,找到Signing & Capabilities，填写上apple id（328368862@qq.com）和Bundle Identifier(com.xiaoping.WebDriverAgentRunner)
+   3. 点击左上角run，按照提示设置iphone
+   4. 点击上方Product-test，按照提示设置iphone
+   5. 然后删除手动安装wda会一并安装的framework文件：
+      a.找app的路径：find ~/Library/Developer/Xcode/DerivedData -name "WebDriverAgentRunner-Runner.app" -type d
+      b.删除路径下的文件：
+         APP="上个语句的返回结果"
+         ls "$APP"
+         rm -rf "$APP/Frameworks/XC"*.framework
+         rm -f "$APP/Frameworks/libXCTestSwiftSupport.dylib"
+         rm -rf "$APP/Frameworks/Testing.framework"
+      c.将电脑内无framework版本的wda安装覆盖iphone里的版本：
+         xcrun devicectl device install app --device 00008140-001C31E82202801C "$APP"
+      d.此时就可以跑用例了
+   6. 免费账号 + Appium 自动构建 WDA 这条路走不通。一定会报65错误。

@@ -21,6 +21,8 @@ class BrowserPage(BasePage):
             if webview:
                 try:
                     self.driver.switch_to.context(webview)
+                    #log.info(self.driver.page_source)
+                    self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
                     log.info(f"✅ 已切换到 {webview}")
                     return True
                 except Exception as e:
