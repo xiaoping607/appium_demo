@@ -32,12 +32,12 @@ test_data:
     - "selenium"
 
 environments:
-  # 本地跑脚本默认走local
+  # 本地跑脚本默认走local，走模拟器
   local:
     platform: iOS
     device_name: "iPhone 16 Pro"
     platform_version: "18.3.1"
-    udid: "E33E8975-D259-447B-AD47-CF3A7A6257C3"
+    udid: "E33E8975-D259-447B-AD47-CF3A7A6257C3" # 家用电脑上的模拟器
     bundle_id: "com.apple.mobilesafari"
     include_safari_in_webviews: true
 

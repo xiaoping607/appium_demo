@@ -47,7 +47,7 @@ Appium test/
    rm -f "$APP/Frameworks/libXCTestSwiftSupport.dylib"
    rm -rf "$APP/Frameworks/Testing.framework"
    xcrun devicectl device install app --device 00008140-001C31E82202801C "$APP"
-   这里00008140-001C31E82202801C的udid是curl http://localhost:42314/remotexpc/tunnels隧道里的udid，非设备的
+   这里的 00008140-001C31E82202801C 是 RemoteXPC 隧道里的 UDID（可用 curl http://localhost:42314/remotexpc/tunnels 查看），不是 devicectl list devices 显示的 CoreDevice Identifier。
 
 
    真机wda安装步骤：

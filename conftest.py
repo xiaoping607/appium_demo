@@ -77,18 +77,10 @@ def driver(request):
         log.info("--- 准备启动 iOS 会话 ---")
         options = XCUITestOptions()
         options.platform_name = 'iOS'
-        options.device_name = get_sim_name() # 确保和你的模拟器名字一致
-        options.platform_version = get_sim_version()        # 确保和你的模拟器版本一致
         options.set_capability('appium:noReset', True)
-        options.udid = get_sim_udid() # 前一个值是获取当前环境的udid
-        # 家用电脑上的模拟器udid:'E33E8975-D259-447B-AD47-CF3A7A6257C3'
         # 首次跑 iOS 时，最好给 WDA 一点启动时间
-        worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
-        wda_port = 8100 + (int(worker.replace("gw", "")) if worker != "master" else 0)
-        options.set_capability('appium:wdaLocalPort', wda_port)
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
-        options.set_capability('appium:derivedDataPath', f'/tmp/wda_derived_{worker}')
 
         options.device_name = get_env("MATRIX_DEVICE") or cfg.get("device_name", "iPhone 16 Pro")
         options.platform_version = cfg.get("platform_version", "18.3.1")

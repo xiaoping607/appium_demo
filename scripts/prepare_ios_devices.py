@@ -1,9 +1,8 @@
 import json
 import os
 import subprocess
-import subprocess
-import time, sys
 
+# ci流程里准备多个模拟器
 def main():
     n = int(os.environ.get("DEVICE_NUMBER", "1"))
     raw = subprocess.check_output(
