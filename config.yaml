@@ -30,3 +30,37 @@ test_data:
   search_keywords:
     - "appium"
     - "selenium"
+
+environments:
+  # 本地跑脚本默认走local
+  local:
+    platform: iOS
+    device_name: "iPhone 16 Pro"
+    platform_version: "18.3.1"
+    udid: "E33E8975-D259-447B-AD47-CF3A7A6257C3"
+    bundle_id: "com.apple.mobilesafari"
+    include_safari_in_webviews: true
+
+  # github ci流水线workflow里配置了env: APP_ENV: ci全局变量，跑流水线走ci环境
+  ci:
+    platform: iOS
+    device_name_from_env: MATRIX_DEVICE
+    udid_from_env: SIM_UDIDS
+    bundle_id: "com.apple.mobilesafari"
+    include_safari_in_webviews: true
+
+  # 本地运行APP_ENV=real pytest tests/test_ios_safari.py -s 
+  # 通过全局变量走线上环境
+  # 或者配置workflow_dispatch，手动触发流水线时手动填写环境变量APP_ENV值，需要具体配置
+  real:
+    platform: iOS
+    device_name: "肖的 iPhone"
+    platform_version: "27.2.1"
+    udid: "00008140-001C31E82202801C"
+    bundle_id: "com.apple.mobilesafari"
+    use_preinstalled_wda: true
+
+appium:
+  base_url: "http://127.0.0.1"
+  base_port: 4723
+  wda_port: 8100

@@ -5,6 +5,7 @@ from appium import webdriver
 from appium.options.android import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
 from logger import log
+from utils import get_config, get_env
 
 def get_worker_index():
     worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
@@ -21,9 +22,9 @@ def get_sim_udid():
             return arr[idx]
     # 本地回退映射
     mapping = {
-        "gw0": "本地UDID_A",
-        "gw1": "本地UDID_B",
-        "master": "本地UDID_A",
+        "gw0": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
+        "gw1": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
+        "master": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
     }
     return mapping.get(os.environ.get("PYTEST_XDIST_WORKER", "master"), "本地UDID_A")
 
@@ -54,12 +55,12 @@ def get_appium_port():
 def get_wda_port():
     return 8100 + get_worker_index()
 
-from utils import get_config, get_env
-
 @pytest.fixture(scope="function")
 def driver(request):
     # 从测试用例中获取平台名，默认是 Android
     platform = getattr(request, "param", {}).get("platform", "Android")
+    cfg = get_config()
+    env_name = get_env("APP_ENV", "local")
     
     if platform == "Android":
         log.info("--- 准备启动 Android 会话 ---")
@@ -89,23 +90,27 @@ def driver(request):
         options.set_capability('appium:includeSafariInWebviews', True)
         options.set_capability('appium:derivedDataPath', f'/tmp/wda_derived_{worker}')
 
-        from utils import get_config, get_env
+        options.device_name = get_env("MATRIX_DEVICE") or cfg.get("device_name", "iPhone 16 Pro")
+        options.platform_version = cfg.get("platform_version", "18.3.1")
+        options.bundle_id = cfg.get("bundle_id", "com.apple.mobilesafari")
+        options.udid = get_env("SIM_UDIDS") or cfg.get("udid", "E33E8975-D259-447B-AD47-CF3A7A6257C3")
 
-        cfg = get_config()
-        cfg["timeouts"]["webview"]
-        cfg = get_config()
-
-        options.bundle_id = cfg["ios"]["bundle_id"]
         options.automation_name = cfg["ios"]["automation_name"]
         options.set_capability('appium:wdaLaunchTimeout', cfg["timeouts"]["wda_launch"])
         options.set_capability('appium:simulatorStartupTimeout', cfg["timeouts"]["simulator_startup"])
 
+        # 在真机上运行时，需特别配置
+        if env_name == "real":
+            options.set_capability("appium:usePreinstalledWDA", True)
+            options.set_capability("appium:xcodeOrgId", cfg.get("xcode_org_id"))
+            options.set_capability("appium:xcodeSigningId", cfg.get("xcode_signing_id"))
+
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
-    port = get_appium_port()
+    port = cfg["appium"]["base_port"]
     driver = None
     for attempt in range(2):
         try:
-            driver = webdriver.Remote(f"http://127.0.0.1:{port}", options=options)
+            driver = webdriver.Remote(f'{cfg["appium"]["base_url"]}:{port}', options=options)
             break
         except Exception as e:
             if attempt == 1:
@@ -150,6 +155,11 @@ def pytest_runtest_makereport(item, call):
                 if not hasattr(report, "extras"):
                     report.extras = []
                 report.extras.append(extras.image(path, name="失败截图"))
+                html = (
+                    f"<div>context: {driver.current_context}</div>"
+                    f"<div>contexts: {driver.contexts}</div>"
+                )
+                report.extras.append(extras.html(html))
             except Exception as e:
                 log.error(f"失败截图保存失败: {e}")
 

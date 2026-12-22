@@ -10,6 +10,7 @@ on:
 jobs:
   ios-test:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - device: "iPhone 17 Pro"
@@ -18,6 +19,7 @@ jobs:
             group: 2
     runs-on: macos-latest
     env:
+      APP_ENV: ci
       DEVICE_NUMBER: '1'
       MATRIX_DEVICE: ${{ matrix.device }}
     steps:
@@ -93,6 +95,7 @@ jobs:
           done
 
       - name: 运行 iOS Safari 测试
+        timeout-minutes: 20
         run: |
           pytest tests/test_ios_safari.py -s --splits 2 --group ${{ matrix.group }} --html=report-ios.html --self-contained-html
 
@@ -101,6 +104,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ios-test-artifacts-${{ matrix.device }}
+          if-no-files-found: ignore
           path: |
             appium-*.log
             report-ios.html
@@ -133,6 +137,7 @@ jobs:
         sudo udevadm trigger --name-match=kvm
 
     - name: 启动 Android 模拟器并运行测试
+      timeout-minutes: 20
       uses: reactivecircus/android-emulator-runner@v2
       with:
         api-level: 30
@@ -155,6 +160,9 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: Appium-Test-Report
+        if-no-files-found: ignore
         path: |
-            report.html
-            screenshots/
+          appium-android.log
+          report.html
+          screenshots/
+          logs/
