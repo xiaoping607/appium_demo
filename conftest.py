@@ -7,54 +7,6 @@ from appium.options.ios import XCUITestOptions
 from logger import log
 from utils import get_config, get_env
 
-def get_worker_index():
-    worker = os.environ.get("PYTEST_XDIST_WORKER", "master")
-    if worker == "master":
-        return 0
-    return int(worker.replace("gw", ""))
-
-def get_sim_udid():
-    idx = get_worker_index()
-    udids = os.environ.get("SIM_UDIDS", "")
-    if udids:
-        arr = [u for u in udids.split(",") if u]
-        if idx < len(arr):
-            return arr[idx]
-    # 本地回退映射
-    mapping = {
-        "gw0": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
-        "gw1": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
-        "master": "E33E8975-D259-447B-AD47-CF3A7A6257C3",
-    }
-    return mapping.get(os.environ.get("PYTEST_XDIST_WORKER", "master"), "本地UDID_A")
-
-def get_sim_name():
-    matrix_dev = os.environ.get("MATRIX_DEVICE")
-    if matrix_dev:
-        return matrix_dev
-    idx = get_worker_index()
-    names = os.environ.get("SIM_NAMES", "")
-    if names:
-        arr = names.split(",")
-        if idx < len(arr):
-            return arr[idx]
-    return os.environ.get("SIM_DEVICE_NAME", "iPhone 16 Pro")
-
-def get_sim_version():
-    idx = get_worker_index()
-    versions = os.environ.get("SIM_VERSIONS", "")
-    if versions:
-        arr = versions.split(",")
-        if idx < len(arr):
-            return arr[idx]
-    return os.environ.get("SIM_PLATFORM_VERSION", "18.3.1")
-
-def get_appium_port():
-    return 4723 + get_worker_index()
-
-def get_wda_port():
-    return 8100 + get_worker_index()
-
 @pytest.fixture(scope="function")
 def driver(request):
     # 从测试用例中获取平台名，默认是 Android
@@ -78,7 +30,6 @@ def driver(request):
         options = XCUITestOptions()
         options.platform_name = 'iOS'
         options.set_capability('appium:noReset', True)
-        # 首次跑 iOS 时，最好给 WDA 一点启动时间
         options.set_capability('appium:showXcodeLog', True)
         options.set_capability('appium:includeSafariInWebviews', True)
 
@@ -105,7 +56,7 @@ def driver(request):
                 options.set_capability("appium:updatedWDABundleId", cfg["updated_wda_bundle_id"])
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
-    log.debug(f"实际传入 UDID: [{options.udid}]")
+    #log.debug(f"实际传入 UDID: [{options.udid}]")
     port = cfg["appium"]["base_port"]
     driver = None
     for attempt in range(2):

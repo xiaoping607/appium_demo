@@ -2,7 +2,7 @@ import json
 import os
 import subprocess
 
-# ci流程里准备多个模拟器
+# ci流程里准备多个模拟器，现在是单appium单job模式，每台服务器上只需要准备一台模拟器就行
 def main():
     n = int(os.environ.get("DEVICE_NUMBER", "1"))
     raw = subprocess.check_output(

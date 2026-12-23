@@ -42,6 +42,7 @@ environments:
     include_safari_in_webviews: true
 
   # github ci流水线workflow里配置了env: APP_ENV: ci全局变量，跑流水线走ci环境
+  # 主要配置都在流水线文件里，非此处
   ci:
     platform: iOS
     device_name_from_env: MATRIX_DEVICE
