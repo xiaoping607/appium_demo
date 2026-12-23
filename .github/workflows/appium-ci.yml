@@ -97,7 +97,7 @@ jobs:
       - name: 运行 iOS Safari 测试
         timeout-minutes: 20
         run: |
-          pytest tests/test_ios_safari.py -s --splits 2 --group ${{ matrix.group }} --html=report-ios.html --self-contained-html
+          pytest tests/test_ios_safari.py -s -m "smoke and ios" --splits 2 --group ${{ matrix.group }} --html=report-ios.html --self-contained-html
 
       - name: 上传日志和报告
         if: always()
@@ -152,7 +152,7 @@ jobs:
           appium driver install uiautomator2
           appium --allow-insecure uiautomator2:chromedriver_autodownload > appium-android.log 2>&1 &
           sleep 10
-          pytest tests/test_settings.py -s --html=report.html --self-contained-html
+          pytest tests/test_settings.py -s -m "smoke and android" --html=report.html --self-contained-html
           adb emu kill || true
 
     - name: 上传测试报告

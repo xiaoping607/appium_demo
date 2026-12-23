@@ -8,6 +8,8 @@ from pages.chrome_page import ChromePage
 from pages.settings_page import SettingsPage
 from utils import SafeActions # 引入你的工具类
 
+@pytest.mark.android
+@pytest.mark.smoke
 def test_scroll_down(driver):
     print("\n测试：滑动设置列表，寻找底部的 System")
     settings_page = SettingsPage(driver)

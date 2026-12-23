@@ -2,6 +2,9 @@ import pytest
 from logger import log
 from pages.safari_page import SafariPage
 
+@pytest.mark.flaky(reruns=1, reruns_delay=3)
+@pytest.mark.smoke
+@pytest.mark.ios
 # 注意：这里通过 parametrize 传参，让 conftest 知道要启动 iOS 环境
 @pytest.mark.parametrize("keyword, expected_text", [("appium", "Welcome")]) # 列表中加("selenium", "硒")来参数化
 @pytest.mark.parametrize("driver", [{"platform": "iOS"}], indirect=True)

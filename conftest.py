@@ -1,4 +1,4 @@
-import time
+import time, glob
 import pytest
 import os
 from appium import webdriver
@@ -79,15 +79,19 @@ def driver(request):
     if driver:
         driver.quit()
 
-import os
-import time
-import pytest
 from pytest_html import extras  # 需要 pytest-html >= 4.0
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
+
+    def _tail(path, lines=50):
+        try:
+            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+                return "".join(f.readlines()[-lines:])
+        except Exception:
+            return ""
 
     if report.failed and report.when in ("setup", "call"):
         driver = item.funcargs.get("driver")
@@ -119,5 +123,12 @@ def pytest_runtest_makereport(item, call):
                 log.error(f"所有上下文: {driver.contexts}")
             except Exception:
                 pass
+
         else:
             log.error(f"测试失败但未拿到 driver（when={report.when}）")
+
+        # 打印 Appium 日志尾部
+        for log_path in glob.glob("appium-*.log"):
+            tail = _tail(log_path, 80)
+            if tail:
+                log.error(f"=== {log_path} 最后 80 行 ===\n{tail}")
