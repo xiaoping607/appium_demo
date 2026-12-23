@@ -6,6 +6,8 @@ from appium.options.android import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
 from logger import log
 from utils import get_config, get_env
+import base64
+
 
 @pytest.fixture(scope="function")
 def driver(request):
@@ -56,7 +58,6 @@ def driver(request):
                 options.set_capability("appium:updatedWDABundleId", cfg["updated_wda_bundle_id"])
 
     log.info(f"正在连接 Appium 服务端，目标设备: {options.device_name}...")
-    #log.debug(f"实际传入 UDID: [{options.udid}]")
     port = cfg["appium"]["base_port"]
     driver = None
     for attempt in range(2):
@@ -73,7 +74,29 @@ def driver(request):
         raise RuntimeError("未能创建 Appium 会话")
     time.sleep(2)
 
+    recording = False
+    if env_name == "local":
+        try:
+            driver.start_recording_screen()
+            recording = True
+        except Exception as e:
+            log.warning(f"开始录屏失败: {e}")
+
     yield driver
+
+    if recording:
+        try:
+            data = driver.stop_recording_screen()
+            if data:
+                os.makedirs("videos", exist_ok=True)
+                item_name = request.node.name.replace("/", "_").replace("::", "_")
+                ts = time.strftime("%Y%m%d_%H%M%S")
+                path = f"videos/{item_name}_{ts}.mp4"
+                with open(path, "wb") as f:
+                    f.write(base64.b64decode(data))
+                log.info(f"🎥 录屏已保存: {path}")
+        except Exception as e:
+            log.warning(f"停止录屏失败: {e}")
     
     log.info("--- 测试结束，关闭 Appium 会话 ---")
     if driver:
