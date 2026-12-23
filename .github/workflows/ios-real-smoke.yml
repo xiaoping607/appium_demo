@@ -1,0 +1,41 @@
+name: iOS Real Device Smoke
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ios-real:
+    runs-on: [self-hosted, macOS]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查隧道
+        run: |
+          curl -sf http://localhost:42314/remotexpc/tunnels || {
+            echo "❌ RemoteXPC 隧道未运行，请先执行 sudo appium driver run xcuitest tunnel-creation"
+            exit 1
+          }
+
+      - name: 启动 Appium
+        run: |
+          export APPIUM_XCUITEST_PREFER_DEVICECTL=true
+          nohup appium --port 4723 > appium-real.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4723/status >/dev/null && break
+            sleep 2
+          done
+
+      - name: 运行真机用例
+        run: |
+          APP_ENV=real pytest tests/test_ios_safari.py -s --html=report-real.html --self-contained-html
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-real-report
+          if-no-files-found: ignore
+          path: |
+            appium-real.log
+            report-real.html
+            screenshots/

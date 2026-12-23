@@ -1,5 +1,6 @@
 
 #!/bin/bash
+# 针对单机多appium的场景
 
 set -e
 

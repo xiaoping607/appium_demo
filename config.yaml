@@ -66,8 +66,3 @@ environments:
     xcode_org_id: "M88L5ZS4Y6"
     xcode_signing_id: "Apple Development"
     updated_wda_bundle_id: "com.xiaoping.WebDriverAgentRunner"
-
-appium:
-  base_url: "http://127.0.0.1"
-  base_port: 4723
-  wda_port: 8100
