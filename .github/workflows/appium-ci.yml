@@ -152,7 +152,7 @@ jobs:
           appium driver install uiautomator2
           appium --allow-insecure uiautomator2:chromedriver_autodownload > appium-android.log 2>&1 &
           sleep 10
-          pytest tests/test_settings.py -s -m "smoke and android" --html=report.html --self-contained-html
+          pytest tests/test_settings.py tests/test_android_chrome.py -s -m "smoke and android" --html=report.html --self-contained-html
           adb emu kill || true
 
     - name: 上传测试报告

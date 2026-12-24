@@ -6,7 +6,7 @@
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
-      "args": ["tests/test_ios_safari.py", "-s"],
+      "args": ["tests/test_android_chrome.py", "-s"],
       "console": "integratedTerminal",
       "justMyCode": false
     }

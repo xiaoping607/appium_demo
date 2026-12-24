@@ -13,6 +13,7 @@ import base64
 def driver(request):
     # 从测试用例中获取平台名，默认是 Android
     platform = getattr(request, "param", {}).get("platform", "Android")
+    app = getattr(request, "param", {}).get("app", "settings")
     cfg = get_config()
     env_name = get_env("APP_ENV", "local")
     
@@ -21,9 +22,17 @@ def driver(request):
         options = UiAutomator2Options()
         options.platform_name = 'Android'
         options.device_name = 'emulator-5554'
-        options.app_package = 'com.android.settings'
-        options.app_activity = '.Settings'
-        options.set_capability('appium:noReset', True)
+        if app == "chrome":
+            options.app_activity = 'com.google.android.apps.chrome.Main'
+            options.set_capability('browserName', 'Chrome')
+            options.set_capability('appium:chromeOptions', {'args': ['--disable-fre', '--no-first-run']
+                })
+        else:
+            options.app_package = 'com.android.settings'
+            options.app_activity = '.Settings'
+        options.set_capability('appium:autoGrantPermissions', True)
+        # 建议False时完成跑一次，调试时用True
+        options.set_capability('appium:noReset', False)
         options.set_capability('appium:forceAppLaunch', True)
         options.set_capability('appium:autoGrantPermissions', True)
         options.set_capability('appium:uiautomator2ServerLaunchTimeout', 60000)

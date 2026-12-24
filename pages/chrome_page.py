@@ -11,20 +11,15 @@ class ChromePage(BrowserPage):
 
     def open_url(self, url):
         log.info(f"页面类：在 Chrome 地址栏输入网址 {url}")
-        
-        # 获取地址栏元素
-        address_bar = (AppiumBy.ID, 'com.android.chrome:id/url_bar')
+        self.driver.execute_script("mobile: changePermissions", 
+                                   {"permissions": ["android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_COARSE_LOCATION"],
+                                    "appPackage": "com.android.chrome",
+                                    "action": "grant"
+                                    })
         
         try:
-            # 1. 显式等待，等地址栏出现
-            element = self.wait.until(EC.element_to_be_clickable(address_bar))
-            
-            # 2. 原生控件，直接点击 + 传统输入，千万别用 JS
-            element.click()
-            element.send_keys(url)
-            
-            # 3. 按下回车
-            self.driver.press_keycode(66)
+            log.info(f"在 Chrome 打开网址: {url}")
+            self.driver.get(url)
             time.sleep(3)
             log.info("✅ 地址栏输入网址成功")
         except Exception as e:
