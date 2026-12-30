@@ -38,9 +38,8 @@ def driver(request):
         else:
             options.app_package = "com.android.settings"
             options.app_activity = ".Settings"
-        options.set_capability("appium:autoGrantPermissions", True)
         # 建议False时完成跑一次，调试时用True
-        options.set_capability("appium:noReset", False)
+        options.set_capability("appium:noReset", True)
         options.set_capability("appium:forceAppLaunch", True)
         options.set_capability("appium:autoGrantPermissions", True)
         options.set_capability("appium:uiautomator2ServerLaunchTimeout", 60000)
@@ -48,7 +47,7 @@ def driver(request):
         log.info("--- 准备启动 iOS 会话 ---")
         options = XCUITestOptions()
         options.platform_name = "iOS"
-        options.set_capability("appium:noReset", True)
+        options.set_capability("appium:noReset", False)
         options.set_capability("appium:showXcodeLog", True)
         options.set_capability("appium:includeSafariInWebviews", True)
 

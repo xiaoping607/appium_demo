@@ -15,7 +15,6 @@ COMMON_POPUPS = [
     # Android 权限弹窗
     (AppiumBy.ID, "com.android.permissioncontroller:id/permission_allow_button"),
     (AppiumBy.ID, "com.android.permissioncontroller:id/permission_deny_button"),
-    (AppiumBy.XPATH, '//android.widget.Button[@resource-id="android:id/button2"]'),
     # iOS 系统/原生弹窗（英文/中文）
     (
         AppiumBy.IOS_PREDICATE,
@@ -27,8 +26,6 @@ COMMON_POPUPS = [
     (AppiumBy.CSS_SELECTOR, ".dialog-close"),
     (AppiumBy.CSS_SELECTOR, ".close"),
     (AppiumBy.CSS_SELECTOR, "[class*=close]"),
-    (AppiumBy.XPATH, '//*[contains(text(), "关闭")]'),
-    (AppiumBy.XPATH, '//*[contains(text(), "以后再说")]'),
 ]
 
 

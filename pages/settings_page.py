@@ -24,7 +24,9 @@ class SettingsPage:
     NETWORK_PAGE_MARKERS = ("Airplane mode", "Data Saver")
     # 二级页标题：Android 12+ 的 Settings 标题在 collapsing_toolbar 的 content-desc 上
     # （text 为空），且 content-desc 取值不会被 XML 转义，能拿到真实的 "Network & internet"。
-    NETWORK_PAGE_TITLE = (AppiumBy.ID, "com.android.settings:id/collapsing_toolbars")
+    # 实测 Android 17 (API 37) 模拟器的 resource-id 是单数 collapsing_toolbar，不是复数，
+    # 所以这里用单数 id，写成 collapsing_toolbars 会一直超时找不到元素。
+    NETWORK_PAGE_TITLE = (AppiumBy.ID, "com.android.settings:id/collapsing_toolbar")
 
     def __init__(self, driver):
         self.driver = driver
