@@ -1,4 +1,4 @@
-name: Appium Android CI
+name: Appium CI
 
 on:
   push:

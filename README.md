@@ -30,6 +30,14 @@ Appium test/
 ├── requirements.txt    # 依赖包
 └── README.md
 
+不同环境下运行脚本，读取配置不同，在config.yaml里
+1. 本地运行：直接跑pytest tests/test_ios_safari.py -s
+2. 本地调试：vscode添加调试文件.vscode/launch.json，断点看问题
+3. ci运行：github每次push触发流水线，配置文件.github/workflows/appium-ci.yml
+4. github上手动触发流水线，配置文件为ios-real-smoke.yml，适合快速跑一次真机ci场景，只跑核心用例
+5. 本地真机运行：跑APP_ENV=real pytest tests/test_ios_safari.py -s，适用代码改动后测试正确性。
+
+
 真机测试注意：
 1. 真机运行：`APP_ENV=real pytest tests/test_ios_safari.py -s`
 2. iOS 27 真机需要 RemoteXPC 隧道：先执行
@@ -67,3 +75,4 @@ Appium test/
          xcrun devicectl device install app --device 00008140-001C31E82202801C "$APP"
       d.此时就可以跑用例了
    6. 免费账号 + Appium 自动构建 WDA 这条路走不通。一定会报65错误。
+

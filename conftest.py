@@ -1,12 +1,16 @@
-import time, glob
-import pytest
+import base64
+import glob
 import os
+import time
+
+import pytest
 from appium import webdriver
 from appium.options.android import UiAutomator2Options
 from appium.options.ios import XCUITestOptions
+from pytest_html import extras  # 需要 pytest-html >= 4.0
+
 from logger import log
 from utils import get_config, get_env
-import base64
 
 
 @pytest.fixture(scope="function")
@@ -16,42 +20,50 @@ def driver(request):
     app = getattr(request, "param", {}).get("app", "settings")
     cfg = get_config()
     env_name = get_env("APP_ENV", "local")
-    
+
     if platform == "Android":
         log.info("--- 准备启动 Android 会话 ---")
         options = UiAutomator2Options()
-        options.platform_name = 'Android'
-        options.device_name = 'emulator-5554'
+        options.platform_name = "Android"
+        # Android 设备名只读 config.yaml 的 android 段：environments.* 里的 device_name 是 iOS 的，
+        # 之前用 cfg.get("device_name") 在 APP_ENV=local 时会把 Android 会话填成 iPhone 设备名
+        options.device_name = cfg.get("android", {}).get("device_name", "emulator-5554")
+
         if app == "chrome":
-            options.app_activity = 'com.google.android.apps.chrome.Main'
-            options.set_capability('browserName', 'Chrome')
-            options.set_capability('appium:chromeOptions', {'args': ['--disable-fre', '--no-first-run']
-                })
+            options.app_activity = "com.google.android.apps.chrome.Main"
+            options.set_capability("browserName", "Chrome")
+            options.set_capability(
+                "appium:chromeOptions", {"args": ["--disable-fre", "--no-first-run"]}
+            )
         else:
-            options.app_package = 'com.android.settings'
-            options.app_activity = '.Settings'
-        options.set_capability('appium:autoGrantPermissions', True)
+            options.app_package = "com.android.settings"
+            options.app_activity = ".Settings"
+        options.set_capability("appium:autoGrantPermissions", True)
         # 建议False时完成跑一次，调试时用True
-        options.set_capability('appium:noReset', False)
-        options.set_capability('appium:forceAppLaunch', True)
-        options.set_capability('appium:autoGrantPermissions', True)
-        options.set_capability('appium:uiautomator2ServerLaunchTimeout', 60000)
+        options.set_capability("appium:noReset", False)
+        options.set_capability("appium:forceAppLaunch", True)
+        options.set_capability("appium:autoGrantPermissions", True)
+        options.set_capability("appium:uiautomator2ServerLaunchTimeout", 60000)
     else:
         log.info("--- 准备启动 iOS 会话 ---")
         options = XCUITestOptions()
-        options.platform_name = 'iOS'
-        options.set_capability('appium:noReset', True)
-        options.set_capability('appium:showXcodeLog', True)
-        options.set_capability('appium:includeSafariInWebviews', True)
+        options.platform_name = "iOS"
+        options.set_capability("appium:noReset", True)
+        options.set_capability("appium:showXcodeLog", True)
+        options.set_capability("appium:includeSafariInWebviews", True)
 
         options.device_name = get_env("MATRIX_DEVICE") or cfg.get("device_name", "iPhone 16 Pro")
         options.platform_version = cfg.get("platform_version", "18.3.1")
         options.bundle_id = cfg.get("bundle_id", "com.apple.mobilesafari")
-        options.udid = get_env("SIM_UDIDS") or cfg.get("udid", "E33E8975-D259-447B-AD47-CF3A7A6257C3")
+        options.udid = get_env("SIM_UDIDS") or cfg.get(
+            "udid", "E33E8975-D259-447B-AD47-CF3A7A6257C3"
+        )
 
         options.automation_name = cfg["ios"]["automation_name"]
-        options.set_capability('appium:wdaLaunchTimeout', cfg["timeouts"]["wda_launch"])
-        options.set_capability('appium:simulatorStartupTimeout', cfg["timeouts"]["simulator_startup"])
+        options.set_capability("appium:wdaLaunchTimeout", cfg["timeouts"]["wda_launch"])
+        options.set_capability(
+            "appium:simulatorStartupTimeout", cfg["timeouts"]["simulator_startup"]
+        )
 
         # 在真机上运行时，需特别配置
         if env_name == "real":
@@ -106,12 +118,11 @@ def driver(request):
                 log.info(f"🎥 录屏已保存: {path}")
         except Exception as e:
             log.warning(f"停止录屏失败: {e}")
-    
+
     log.info("--- 测试结束，关闭 Appium 会话 ---")
     if driver:
         driver.quit()
 
-from pytest_html import extras  # 需要 pytest-html >= 4.0
 
 @pytest.hookimpl(tryfirst=True, hookwrapper=True)
 def pytest_runtest_makereport(item, call):

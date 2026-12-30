@@ -1,6 +1,8 @@
 import pytest
+
 from logger import log
 from pages.chrome_page import ChromePage
+
 
 @pytest.mark.flaky(reruns=0, reruns_delay=3)
 @pytest.mark.smoke

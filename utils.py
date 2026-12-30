@@ -1,34 +1,37 @@
 # utils.py
-from appium.webdriver.common.appiumby import AppiumBy
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, NoSuchElementException
-from logger import log
-import time
-import functools
 import os
-import yaml
+import time
 
+import yaml
+from appium.webdriver.common.appiumby import AppiumBy
+from selenium.common.exceptions import TimeoutException
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+from logger import log
 
 # 定义我们常见的弹窗列表（提前写死，全局通用）
 COMMON_POPUPS = [
     # Android 权限弹窗
-    (AppiumBy.ID, 'com.android.permissioncontroller:id/permission_allow_button'),
-    (AppiumBy.ID, 'com.android.permissioncontroller:id/permission_deny_button'),
+    (AppiumBy.ID, "com.android.permissioncontroller:id/permission_allow_button"),
+    (AppiumBy.ID, "com.android.permissioncontroller:id/permission_deny_button"),
     (AppiumBy.XPATH, '//android.widget.Button[@resource-id="android:id/button2"]'),
-
     # iOS 系统/原生弹窗（英文/中文）
-    (AppiumBy.IOS_PREDICATE, "type == 'XCUIElementTypeButton' AND (name == '关闭' OR label == '关闭')"),
+    (
+        AppiumBy.IOS_PREDICATE,
+        "type == 'XCUIElementTypeButton' AND (name == '关闭' OR label == '关闭')",
+    ),
     (AppiumBy.IOS_PREDICATE, "type == 'XCUIElementTypeButton' AND (name == 'OK' OR label == 'OK')"),
     (AppiumBy.IOS_PREDICATE, "type == 'XCUIElementTypeAlert'"),
-
     # WebView 内百度常见弹窗关闭按钮（CSS）
-    (AppiumBy.CSS_SELECTOR, '.dialog-close'),
-    (AppiumBy.CSS_SELECTOR, '.close'),
-    (AppiumBy.CSS_SELECTOR, '[class*=close]'),
+    (AppiumBy.CSS_SELECTOR, ".dialog-close"),
+    (AppiumBy.CSS_SELECTOR, ".close"),
+    (AppiumBy.CSS_SELECTOR, "[class*=close]"),
     (AppiumBy.XPATH, '//*[contains(text(), "关闭")]'),
     (AppiumBy.XPATH, '//*[contains(text(), "以后再说")]'),
 ]
+
+
 class SafeActions:
     def __init__(self, driver):
         self.driver = driver
@@ -134,7 +137,9 @@ class SafeActions:
         log.error(f"❌ {max_retries} 轮后仍未找到 {locator_value}")
         return False
 
+
 _config = None
+
 
 def load_config(path="config.yaml"):
     global _config
@@ -143,11 +148,14 @@ def load_config(path="config.yaml"):
             _config = yaml.safe_load(f)
     return _config
 
+
 def get_env(key, default=None):
     return os.environ.get(key, default)
 
+
 def get_current_env():
     return get_env("APP_ENV", "local")
+
 
 def get_config():
     cfg = load_config()

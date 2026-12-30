@@ -2,12 +2,12 @@ import json
 import os
 import subprocess
 
+
 # ci流程里准备多个模拟器，现在是单appium单job模式，每台服务器上只需要准备一台模拟器就行
 def main():
     n = int(os.environ.get("DEVICE_NUMBER", "1"))
     raw = subprocess.check_output(
-        ["xcrun", "simctl", "list", "devices", "available", "-j"],
-        text=True
+        ["xcrun", "simctl", "list", "devices", "available", "-j"], text=True
     )
     data = json.loads(raw)
 
@@ -22,12 +22,14 @@ def main():
             # 只要 iPhone，排除 iPad / Watch / TV / Vision
             if not name.startswith("iPhone"):
                 continue
-            candidates.append({
-                "udid": d["udid"],
-                "name": name,
-                "state": d.get("state", "Shutdown"),
-                "runtime": runtime,
-            })
+            candidates.append(
+                {
+                    "udid": d["udid"],
+                    "name": name,
+                    "state": d.get("state", "Shutdown"),
+                    "runtime": runtime,
+                }
+            )
 
     target = os.environ.get("MATRIX_DEVICE")
     if target:
@@ -45,7 +47,7 @@ def main():
     for item in selected:
         udid = item["udid"]
         boot_and_wait(udid)
-    
+
     # 输出到 GITHUB_ENV（逗号分隔 UDID，及名称/版本）
     udids = ",".join(x["udid"] for x in selected)
     names = ",".join(x["name"] for x in selected)
@@ -59,6 +61,7 @@ def main():
     print(f"✅ 已选择 {n} 台模拟器：")
     for x in selected:
         print(f"  - {x['name']} | {x['udid']} | {x['runtime']}")
+
 
 def boot_and_wait(udid, timeout=600):
     # 先启动（如果已经 booted，忽略错误）
@@ -82,6 +85,7 @@ def boot_and_wait(udid, timeout=600):
         raise RuntimeError(f"模拟器 {udid} 在 {timeout}s 内未完成启动")
 
     return True
+
 
 if __name__ == "__main__":
     main()

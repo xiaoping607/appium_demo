@@ -1,8 +1,11 @@
-from pages.base_page import BasePage
 import time
-from logger import log
+
 from appium.webdriver.common.appiumby import AppiumBy
 from selenium.webdriver.support.ui import WebDriverWait
+
+from logger import log
+from pages.base_page import BasePage
+
 
 class BrowserPage(BasePage):
     SEARCH_BOX = ()
@@ -17,11 +20,15 @@ class BrowserPage(BasePage):
         end = time.time() + timeout
         while time.time() < end:
             contexts = self.driver.contexts
-            webview = next((c for c in contexts if "WEBVIEW" in c.upper() or "CHROMIUM" in c.upper()), None)
+            webview = next(
+                (c for c in contexts if "WEBVIEW" in c.upper() or "CHROMIUM" in c.upper()), None
+            )
             if webview:
                 try:
                     self.driver.switch_to.context(webview)
-                    self.wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
+                    self.wait.until(
+                        lambda d: d.execute_script("return document.readyState") == "complete"
+                    )
                     log.info(f"✅ 已切换到 {webview}")
                     return True
                 except Exception as e:
